@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A.S.M. Aerospace | Advanced Space Missions</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@400;700;900&family=Noto+Sans+Sinhala:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --space-black: #050505;
+            --deep-blue: #0a0e17;
+            --neon-blue: #00f3ff;
+            --neon-purple: #bc13fe;
+            --text-gray: #a0a0a0;
+            --glass-bg: rgba(20, 20, 25, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --font-tech: 'Orbitron', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-sinhala: 'Noto Sans Sinhala', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--space-black);
+            color: white;
+            font-family: var(--font-body);
+            overflow-x: hidden;
+        }
+
+        /* --- LOADING SCREEN --- */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--space-black);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease-out;
+        }
+
+        .loader-ring {
+            width: 80px;
+            height: 80px;
+            border: 4px solid transparent;
+            border-top: 4px solid var(--neon-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loader-text {
+            margin-top: 20px;
+            font-family: var(--font-tech);
+            letter-spacing: 3px;
+            font-size: 0.8rem;
+            animation: pulse 1s infinite;
+        }
+
+        /* --- BACKGROUND CANVAS --- */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        /* --- NAVIGATION --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-family: var(--font-tech);
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo span { color: var(--neon-blue); }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-gray);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: white;
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .lang-toggle {
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 5px 15px;
+            font-family: var(--font-tech);
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.7rem;
+        }
+
+        .lang-toggle:hover {
+            background: var(--neon-blue);
+            color: black;
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 20px;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-family: var(--font-tech);
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(180deg, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-gray);
+            max-width: 700px;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            padding: 15px 40px;
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: white;
+            font-family: var(--font-tech);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--neon-blue);
+            transition: 0.4s;
+            z-index: -1;
+        }
+
+        .cta-button:hover::before {
+            left: 0;
+        }
+
+        .cta-button:hover {
+            color: black;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.4);
+        }
+
+        /* --- SECTIONS COMMON --- */
+        section {
+            padding: 100px 10%;
+        }
+
+        .section-header {
+            margin-bottom: 60px;
+            border-left: 3px solid var(--neon-blue);
+            padding-left: 20px;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-tech);
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .section-header p {
+            color: var(--text-gray);
+        }
+
+        /* --- MISSION CARDS --- */
+        .mission-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--neon-blue);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--neon-blue);
+            color: black;
+            padding: 5px 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            font-family: var(--font-tech);
+        }
+
+        .card h3 {
+            font-family: var(--font-tech);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        /* --- TEAM SECTION (CREW) --- */
+        .crew-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .crew-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-top: 2px solid var(--glass-border);
+            text-align: center;
+            padding: 40px 20px;
+            transition: 0.3s;
+        }
+
+        .crew-card:hover {
+            border-top: 2px solid var(--neon-purple);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .crew-role {
+            color: var(--neon-blue);
+            font-family: var(--font-tech);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .crew-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        /* --- CONTACT --- */
+        .contact-box {
+            background: var(--glass-bg);
+            padding: 50px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        input, textarea {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            padding: 15px;
+            color: white;
+            font-family: var(--font-body);
+            width: 100%;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--neon-blue);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid #222;
+            font-size: 0.8rem;
+            color: #555;
+            font-family: var(--font-tech);
+        }
+
+        /* ANIMATIONS */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Sinhala Font Override when active */
+        body.si-mode * {
+            font-family: var(--font-sinhala), var(--font-tech);
+        }
+
+        /* Mobile Adjustments */
+        @media(max-width: 768px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+	<audio id="background-music" autoplay loop>
+		<source src="m.mp3" type="audio/mpeg">
+			Your browser does not support the audio element.
+	</audio>
+    <div id="loader">
+        <div class="loader-ring"></div>
+        <div class="loader-text">INITIALIZING A.S.M. SYSTEMS...</div>
+    </div>
+
+    <canvas id="starfield"></canvas>
+
+    <nav>
+        <div class="logo">A.S.M. <span>AERO</span></div>
+        <ul class="nav-links">
+            <li><a href="#home" data-i18n="nav-home">Home</a></li>
+            <li><a href="#missions" data-i18n="nav-mission">Missions</a></li>
+            <li><a href="#team" data-i18n="nav-team">Crew</a></li>
+            <li><a href="#contact" data-i18n="nav-contact">Contact</a></li>
+        </ul>
+        <button class="lang-toggle" onclick="toggleLanguage()">SI / EN</button>
+    </nav>
+
+    <section id="home" class="hero">
+        <h1 data-i18n="hero-title">Access Space.<br>Minimize Cost.</h1>
+        <p data-i18n="hero-desc">A.S.M. Aerospace is an advanced technology company dedicated to launching the next generation of budget-efficient satellites and AI-driven deep space exploration.</p>
+        <button class="cta-button" onclick="location.href='#missions'" data-i18n="hero-btn">View Mission Status</button>
+    </section>
+
+    <div style="background: rgba(255,255,255,0.05); padding: 20px; display: flex; justify-content: center; gap: 40px; font-family: var(--font-tech); font-size: 0.8rem; text-transform: uppercase; color: var(--neon-blue);">
+        <div><span style="color:white; font-weight:bold;">T-Minus:</span> 00:00:00</div>
+        <div><span style="color:white; font-weight:bold;">Status:</span> Nominal</div>
+        <div><span style="color:white; font-weight:bold;">Orbit:</span> LEO</div>
+    </div>
+
+    <section id="missions">
+        <div class="section-header">
+            <h2 data-i18n="mission-head">Mission Log</h2>
+            <p data-i18n="mission-sub">Current objectives and flight manifests.</p>
+        </div>
+        
+        <div class="mission-grid">
+            <div class="card" style="border-color: var(--neon-blue);">
+                <div class="card-badge">PRIORITY ALPHA</div>
+                <h3 data-i18n="m1-title">Project: Low-Budget Orbit</h3>
+                <p data-i18n="m1-desc" style="color: #ccc; margin-bottom: 20px;">
+                    Our flagship initiative to design, build, and launch a fully functional CubeSat into Low Earth Orbit (LEO) utilizing commercial off-the-shelf components to drastically reduce costs.
+                </p>
+                <ul style="list-style: none; font-size: 0.8rem; color: var(--text-gray); font-family: var(--font-tech);">
+                    <li>> ALTITUDE: 400KM</li>
+                    <li>> PAYLOAD: AI SENSOR SUITE</li>
+                    <li>> STATUS: ENGINEERING PHASE</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <div class="card-badge" style="background: #333; color: white;">CLASSIFIED</div>
+                <h3 data-i18n="m2-title">Project: Neural Sky</h3>
+                <p data-i18n="m2-desc" style="color: #ccc;">
+                    Developing lightweight Machine Learning algorithms capable of processing astronomical data directly on satellite hardware without ground transmission.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="team">
+        <div class="section-header">
+            <h2 data-i18n="team-head">Command Crew</h2>
+            <p data-i18n="team-sub">The minds behind the machinery.</p>
+        </div>
+
+        <div class="crew-grid">
+            <div class="crew-card">
+                <div class="crew-role" data-i18n="role-director">Director</div>
+                <div class="crew-name" data-i18n="name-ramika">Ramika Sujayana</div>
+                <p style="font-size:0.8rem; color:gray;" data-i18n="desc-director">Mission Planning & Strategy</p>
+            </div>
+
+            <div class="crew-card">
+                <div class="crew-role" data-i18n="role-hardware">Hardware Engineer</div>
+                <div class="crew-name" data-i18n="name-nithya">Nithya Denuwan Singappuli</div>
+                <p style="font-size:0.8rem; color:gray;" data-i18n="desc-hardware">Propulsion & Circuitry</p>
+            </div>
+
+            <div class="crew-card">
+                <div class="crew-role" data-i18n="role-software">AI/ML Software Engineer</div>
+                <div class="crew-name" data-i18n="name-chenuka">Chenuka Basilu Chandrasekara</div>
+                <p style="font-size:0.8rem; color:gray;" data-i18n="desc-software">Neural Networks & Navigation</p>
+            </div>
+
+            <div class="crew-card" style="border-top-color: gold;">
+                <div class="crew-role" style="color: gold;" data-i18n="role-sponsor">Official Sponsor</div>
+                <div class="crew-name" data-i18n="name-bavidu">Bavidu Pabasara Morathanna</div>
+                <p style="font-size:0.8rem; color:gray;" data-i18n="desc-sponsor">Strategic Investment</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="section-header">
+            <h2 data-i18n="contact-head">Secure Transmission</h2>
+            <p data-i18n="contact-sub">Establish uplink with A.S.M. Headquarters.</p>
+        </div>
+        <div class="contact-box">
+            <form onsubmit="event.preventDefault(); alert('Uplink Established. Message Received.');">
+                <input type="text" placeholder="Callsign (Name)" required>
+                <input type="email" placeholder="Frequency (Email)" required>
+                <textarea rows="5" placeholder="Transmission Content..." required></textarea>
+                <button type="submit" class="cta-button" style="width:100%" data-i18n="btn-send">Send Data</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>A.S.M. AEROSPACE &copy; 2026. AD ASTRA PER ASPERA.</p>
+    </footer>
+
+    <script>
+        // --- LOADER ---
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                }, 1000);
+            }, 2500); // 5.5s simulated load time
+        });
+
+        // --- STARFIELD ENGINE ---
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Star {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5;
+                this.speed = Math.random() * 0.5 + 0.1;
+                this.brightness = Math.random();
+            }
+            update() {
+                this.y += this.speed;
+                if (this.y > canvas.height) {
+                    this.y = 0;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.brightness})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 200; i++) stars.push(new Star());
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        // --- TRANSLATION ENGINE ---
+        let isSinhala = false;
+
+        const translations = {
+            en: {
+                "nav-home": "Home",
+                "nav-mission": "Missions",
+                "nav-team": "Crew",
+                "nav-contact": "Contact",
+                "hero-title": "Access Space.<br>Minimize Cost.",
+                "hero-desc": "A.S.M. Aerospace is an advanced technology company dedicated to launching the next generation of budget-efficient satellites and AI-driven deep space exploration.",
+                "hero-btn": "View Mission Status",
+                "mission-head": "Mission Log",
+                "mission-sub": "Current objectives and flight manifests.",
+                "m1-title": "Project: Low-Budget Orbit",
+                "m1-desc": "Our flagship initiative to design, build, and launch a fully functional CubeSat into Low Earth Orbit (LEO) utilizing commercial off-the-shelf components to drastically reduce costs.",
+                "m2-title": "Project: Neural Sky",
+                "m2-desc": "Developing lightweight Machine Learning algorithms capable of processing astronomical data directly on satellite hardware without ground transmission.",
+                "team-head": "Command Crew",
+                "team-sub": "The minds behind the machinery.",
+                "role-director": "Director",
+                "name-ramika": "Ramika Sujayana",
+                "desc-director": "Mission Planning & Strategy",
+                "role-hardware": "Hardware Engineer",
+                "name-nithya": "Nithya Denuwan Singappuli",
+                "desc-hardware": "Propulsion & Circuitry",
+                "role-software": "AI/ML Software Engineer",
+                "name-chenuka": "Chenuka Basilu Chandrasekara",
+                "desc-software": "Neural Networks & Navigation",
+                "role-sponsor": "Official Sponsor",
+                "name-bavidu": "Bavidu Pabasara Morathanna",
+                "desc-sponsor": "Strategic Investment",
+                "contact-head": "Secure Transmission",
+                "contact-sub": "Establish uplink with A.S.M. Headquarters.",
+                "btn-send": "Send Data"
+            },
+            si: {
+                "nav-home": "මුල් පිටුව",
+                "nav-mission": "මෙහෙයුම්",
+                "nav-team": "කණ්ඩායම",
+                "nav-contact": "සම්බන්ධ වන්න",
+                "hero-title": "අභ්‍යවකාශය ජයගන්න.<br>පිරිවැය අවම කරන්න.",
+                "hero-desc": "A.S.M. Aerospace යනු ඊළඟ පරම්පරාවේ අඩු පිරිවැය චන්ද්‍රිකා දියත් කිරීම සහ AI මගින් මෙහෙයවනු ලබන ගැඹුරු අභ්‍යවකාශ ගවේෂණය සඳහා කැප වූ උසස් තාක්ෂණික සමාගමකි.",
+                "hero-btn": "මෙහෙයුම් තත්ත්වය බලන්න",
+                "mission-head": "මෙහෙයුම් වාර්තාව",
+                "mission-sub": "වත්මන් අරමුණු සහ පියාසැරි ලැයිස්තු.",
+                "m1-title": "ව්‍යාපෘතිය: අවම අයවැය කක්ෂය",
+                "m1-desc": "වාණිජමය වශයෙන් ලබා ගත හැකි උපාංග භාවිතා කරමින් පිරිවැය දැඩි ලෙස අඩු කර ක්‍රියාකාරී කියුබ් සැට් (CubeSat) චන්ද්‍රිකාවක් පහළ පෘථිවි කක්ෂයට (LEO) දියත් කිරීමේ අපගේ ප්‍රමුඛතම වැඩසටහන.",
+                "m2-title": "ව්‍යාපෘතිය: නියුරල් ස්කයි",
+                "m2-desc": "භූමි සම්ප්‍රේෂණයකින් තොරව චන්ද්‍රිකා දෘඩාංග මත කෙලින්ම තාරකා විද්‍යාත්මක දත්ත සැකසීමට හැකි සැහැල්ලු AI ඇල්ගොරිතම සංවර්ධනය කිරීම.",
+                "team-head": "මෙහෙයුම් කණ්ඩායම",
+                "team-sub": "තාක්ෂණය පිටුපස සිටින නිර්මාණකරුවන්.",
+                "role-director": "අධ්‍යක්ෂක",
+                "name-ramika": "රමික සුජයන",
+                "desc-director": "මෙහෙයුම් සැලසුම් සහ උපාය මාර්ග",
+                "role-hardware": "දෘඩාංග ඉංජිනේරු",
+                "name-nithya": "නිත්‍ය දෙනුවන් සිංගප්පුලි",
+                "desc-hardware": "ප්‍රචාලන පද්ධති සහ පරිපථ",
+                "role-software": "මෘදුකාංග ඉංජිනේරු (AI/ML)",
+                "name-chenuka": "චෙනුක බාසිලු චන්ද්‍රසේකර",
+                "desc-software": "ස්නායු ජාල සහ සංචලනය",
+                "role-sponsor": "නිල අනුග්‍රාහක",
+                "name-bavidu": "බවිඳු පබසර මොරතැන්න",
+                "desc-sponsor": "උපායමාර්ගික ආයෝජන",
+                "contact-head": "ආරක්ෂිත සන්නිවේදනය",
+                "contact-sub": "A.S.M. මූලස්ථානය සමඟ සම්බන්ධ වන්න.",
+                "btn-send": "දත්ත යවන්න"
+            }
+        };
+
+        function toggleLanguage() {
+            isSinhala = !isSinhala;
+            const lang = isSinhala ? 'si' : 'en';
+            
+            // Toggle Body Class for Font Switch
+            document.body.classList.toggle('si-mode', isSinhala);
+
+            // Update Text
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+        }
+    </script>
+</body>
+</html>
